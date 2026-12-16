@@ -1,5 +1,9 @@
-﻿import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { CreateDefectDto, EstimatePriceDto } from '../common/dto/igocheck.dto.js';
+﻿import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import {
+  CreateDefectDto,
+  EstimatePriceDto,
+  UpdateDefectDto,
+} from '../common/dto/igocheck.dto.js';
 import { DefectService } from './defect.service.js';
 
 @Controller('defects')
@@ -19,6 +23,11 @@ export class DefectController {
   @Post()
   create(@Body() body: CreateDefectDto) {
     return this.defectService.create(body);
+  }
+
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateDefectDto) {
+    return this.defectService.update(id, body);
   }
 
   @Delete(':id')

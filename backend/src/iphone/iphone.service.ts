@@ -82,4 +82,26 @@ export class IphoneService {
       price: input.price,
     })) as IphonePriceRecord;
   }
+
+  async updatePrice(
+    priceId: number,
+    input: { storageGb?: number; variant?: string; price?: number },
+  ) {
+    const existing = (await this.database.orm.public.IphonePrice.where({
+      id: priceId,
+    }).first()) as IphonePriceRecord | null;
+
+    if (!existing) {
+      throw new NotFoundException(`Data harga iPhone dengan id ${priceId} tidak ditemukan.`);
+    }
+
+    const patchData: Partial<Pick<IphonePriceRecord, 'storageGb' | 'variant' | 'price'>> = {};
+    if (input.storageGb !== undefined) patchData.storageGb = input.storageGb;
+    if (input.variant !== undefined) patchData.variant = input.variant;
+    if (input.price !== undefined) patchData.price = input.price;
+
+    return (await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
+      patchData,
+    )) as IphonePriceRecord;
+  }
 }

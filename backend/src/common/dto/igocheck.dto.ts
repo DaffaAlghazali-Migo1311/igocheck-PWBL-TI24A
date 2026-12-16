@@ -41,6 +41,24 @@ export class CreateIphonePriceDto {
   price!: number;
 }
 
+export class UpdateIphonePriceDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  storageGb?: number;
+
+  @IsOptional()
+  @IsString()
+  variant?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  price?: number;
+}
+
 export class CreateDefectDto {
   @IsString()
   code!: string;
@@ -52,6 +70,26 @@ export class CreateDefectDto {
   @IsInt()
   @Min(0)
   deduction!: number;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+export class UpdateDefectDto {
+  @IsOptional()
+  @IsString()
+  code?: string;
+
+  @IsOptional()
+  @IsString()
+  label?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  deduction?: number;
 
   @IsOptional()
   @IsString()

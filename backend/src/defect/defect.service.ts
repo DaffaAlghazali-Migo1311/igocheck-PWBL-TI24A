@@ -55,6 +55,25 @@ export class DefectService {
     })) as DefectRecord;
   }
 
+  async update(
+    id: number,
+    input: { code?: string; label?: string; deduction?: number; description?: string },
+  ) {
+    await this.findOne(id);
+
+    const patchData: Partial<
+      Pick<DefectRecord, 'code' | 'label' | 'deduction' | 'description'>
+    > = {};
+    if (input.code !== undefined) patchData.code = input.code;
+    if (input.label !== undefined) patchData.label = input.label;
+    if (input.deduction !== undefined) patchData.deduction = input.deduction;
+    if (input.description !== undefined) patchData.description = input.description;
+
+    return (await this.database.orm.public.DefectItem.where({ id }).update(
+      patchData,
+    )) as DefectRecord;
+  }
+
   async remove(id: number) {
     await this.findOne(id);
     return await this.database.orm.public.DefectItem.where({ id }).delete();
