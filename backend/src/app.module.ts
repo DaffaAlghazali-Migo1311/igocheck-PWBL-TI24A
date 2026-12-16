@@ -2,9 +2,10 @@
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
+import { IphoneModule } from './iphone/iphone.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, IphoneModule],
   controllers: [AppController],
   providers: [AppService],
 })
