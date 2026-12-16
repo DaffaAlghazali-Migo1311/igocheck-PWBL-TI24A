@@ -1,4 +1,13 @@
-﻿import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+﻿import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import {
   CreateIphoneModelDto,
   CreateIphonePriceDto,
@@ -34,6 +43,11 @@ export class IphoneController {
     return this.iphoneService.updateModel(id, body);
   }
 
+  @Delete('models/:id')
+  removeModel(@Param('id', ParseIntPipe) id: number) {
+    return this.iphoneService.removeModel(id);
+  }
+
   @Post('prices')
   createPrice(@Body() body: CreateIphonePriceDto) {
     return this.iphoneService.createPrice(body);
@@ -45,5 +59,10 @@ export class IphoneController {
     @Body() body: UpdateIphonePriceDto,
   ) {
     return this.iphoneService.updatePrice(priceId, body);
+  }
+
+  @Delete('prices/:priceId')
+  removePrice(@Param('priceId', ParseIntPipe) priceId: number) {
+    return this.iphoneService.removePrice(priceId);
   }
 }

@@ -89,6 +89,21 @@ export class IphoneService {
     )) as IphoneModelRecord;
   }
 
+  async removeModel(modelId: number) {
+    const existing = (await this.database.orm.public.IphoneModel.where({
+      id: modelId,
+    }).first()) as IphoneModelRecord | null;
+
+    if (!existing) {
+      throw new NotFoundException(`Model iPhone dengan id ${modelId} tidak ditemukan.`);
+    }
+
+    await this.database.orm.public.IphonePrice.where({ modelId }).delete();
+    await this.database.orm.public.IphoneModel.where({ id: modelId }).delete();
+
+    return { deleted: true, model: existing };
+  }
+
   async createPrice(input: {
     modelId: number;
     storageGb: number;
@@ -131,5 +146,18 @@ export class IphoneService {
     return (await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
       patchData,
     )) as IphonePriceRecord;
+  }
+
+  async removePrice(priceId: number) {
+    const existing = (await this.database.orm.public.IphonePrice.where({
+      id: priceId,
+    }).first()) as IphonePriceRecord | null;
+
+    if (!existing) {
+      throw new NotFoundException(`Data harga iPhone dengan id ${priceId} tidak ditemukan.`);
+    }
+
+    await this.database.orm.public.IphonePrice.where({ id: priceId }).delete();
+    return { deleted: true, price: existing };
   }
 }
