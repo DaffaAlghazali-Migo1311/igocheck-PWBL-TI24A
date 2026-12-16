@@ -1,8 +1,17 @@
 ﻿import { Type } from 'class-transformer';
-import { ArrayUnique, IsArray, IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsEmail,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+  MinLength,
+} from 'class-validator';
 
 export class CreateAdminDto {
-  @IsString()
+  @IsEmail()
   email!: string;
 
   @IsString()
@@ -13,12 +22,37 @@ export class CreateAdminDto {
   name!: string;
 }
 
+export class UpdateAdminDto {
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  password?: string;
+
+  @IsOptional()
+  @IsString()
+  name?: string;
+}
+
 export class CreateIphoneModelDto {
   @IsString()
   name!: string;
 
   @IsString()
   series!: string;
+}
+
+export class UpdateIphoneModelDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  series?: string;
 }
 
 export class CreateIphonePriceDto {

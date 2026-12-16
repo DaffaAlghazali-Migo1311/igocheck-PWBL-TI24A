@@ -61,6 +61,34 @@ export class IphoneService {
     })) as IphoneModelRecord;
   }
 
+  async updateModel(modelId: number, input: { name?: string; series?: string }) {
+    const existing = (await this.database.orm.public.IphoneModel.where({
+      id: modelId,
+    }).first()) as IphoneModelRecord | null;
+
+    if (!existing) {
+      throw new NotFoundException(`Model iPhone dengan id ${modelId} tidak ditemukan.`);
+    }
+
+    if (input.name && input.name !== existing.name) {
+      const duplicate = (await this.database.orm.public.IphoneModel.where({
+        name: input.name,
+      }).first()) as IphoneModelRecord | null;
+
+      if (duplicate) {
+        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+      }
+    }
+
+    const patchData: Partial<Pick<IphoneModelRecord, 'name' | 'series'>> = {};
+    if (input.name !== undefined) patchData.name = input.name;
+    if (input.series !== undefined) patchData.series = input.series;
+
+    return (await this.database.orm.public.IphoneModel.where({ id: modelId }).update(
+      patchData,
+    )) as IphoneModelRecord;
+  }
+
   async createPrice(input: {
     modelId: number;
     storageGb: number;

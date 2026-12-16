@@ -2,6 +2,7 @@
 import {
   CreateIphoneModelDto,
   CreateIphonePriceDto,
+  UpdateIphoneModelDto,
   UpdateIphonePriceDto,
 } from '../common/dto/igocheck.dto.js';
 import { IphoneService } from './iphone.service.js';
@@ -23,6 +24,14 @@ export class IphoneController {
   @Post('models')
   createModel(@Body() body: CreateIphoneModelDto) {
     return this.iphoneService.createModel(body);
+  }
+
+  @Patch('models/:id')
+  updateModel(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateIphoneModelDto,
+  ) {
+    return this.iphoneService.updateModel(id, body);
   }
 
   @Post('prices')

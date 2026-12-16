@@ -1,5 +1,14 @@
-﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { CreateAdminDto } from '../common/dto/igocheck.dto.js';
+﻿import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { CreateAdminDto, UpdateAdminDto } from '../common/dto/igocheck.dto.js';
 import { AdminService } from './admin.service.js';
 
 @Controller('admins')
@@ -19,5 +28,15 @@ export class AdminController {
   @Post()
   create(@Body() body: CreateAdminDto) {
     return this.adminService.create(body);
+  }
+
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateAdminDto) {
+    return this.adminService.update(id, body);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.adminService.remove(id);
   }
 }
