@@ -16,3 +16,4 @@ backend/prisma/*.db-journal
 Thumbs.db
 dist/
 tsconfig.build.tsbuildinfo
+tsconfig.build.tsbuildinfo
