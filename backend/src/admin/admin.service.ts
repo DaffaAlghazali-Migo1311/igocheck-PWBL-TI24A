@@ -1,5 +1,5 @@
 ﻿import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module';
+import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module.js';
 
 type AdminRecord = {
   id: number;

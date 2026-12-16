@@ -1,5 +1,5 @@
 ﻿import { Global, Inject, Module, OnModuleDestroy } from '@nestjs/common';
-import { db } from './db';
+import { db } from './db.js';
 
 export const PRISMA_DB = 'PRISMA_DB';
 export type PrismaDb = typeof db;

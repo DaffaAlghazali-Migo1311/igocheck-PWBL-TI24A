@@ -1,6 +1,6 @@
 ﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { CreateAdminDto } from '../common/dto/igocheck.dto';
-import { AdminService } from './admin.service';
+import { CreateAdminDto } from '../common/dto/igocheck.dto.js';
+import { AdminService } from './admin.service.js';
 
 @Controller('admins')
 export class AdminController {

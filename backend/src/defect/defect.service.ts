@@ -1,5 +1,5 @@
 ﻿import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module';
+import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module.js';
 
 type DefectRecord = {
   id: number;

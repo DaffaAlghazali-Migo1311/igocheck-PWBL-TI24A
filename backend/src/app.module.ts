@@ -1,10 +1,10 @@
 ﻿import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { PrismaModule } from './prisma/prisma.module';
-import { IphoneModule } from './iphone/iphone.module';
-import { DefectModule } from './defect/defect.module';
-import { AdminModule } from './admin/admin.module';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { IphoneModule } from './iphone/iphone.module.js';
+import { DefectModule } from './defect/defect.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 @Module({
   imports: [PrismaModule, IphoneModule, DefectModule, AdminModule],

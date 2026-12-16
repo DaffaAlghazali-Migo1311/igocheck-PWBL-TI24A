@@ -1,6 +1,6 @@
 ﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { CreateIphoneModelDto, CreateIphonePriceDto } from '../common/dto/igocheck.dto';
-import { IphoneService } from './iphone.service';
+import { CreateIphoneModelDto, CreateIphonePriceDto } from '../common/dto/igocheck.dto.js';
+import { IphoneService } from './iphone.service.js';
 
 @Controller('iphones')
 export class IphoneController {

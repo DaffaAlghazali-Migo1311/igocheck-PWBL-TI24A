@@ -1,6 +1,6 @@
 ﻿import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { CreateDefectDto, EstimatePriceDto } from '../common/dto/igocheck.dto';
-import { DefectService } from './defect.service';
+import { CreateDefectDto, EstimatePriceDto } from '../common/dto/igocheck.dto.js';
+import { DefectService } from './defect.service.js';
 
 @Controller('defects')
 export class DefectController {
