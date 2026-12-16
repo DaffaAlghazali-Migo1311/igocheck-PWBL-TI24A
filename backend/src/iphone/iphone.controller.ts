@@ -1,4 +1,5 @@
-﻿import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { CreateIphoneModelDto, CreateIphonePriceDto } from '../common/dto/igocheck.dto';
 import { IphoneService } from './iphone.service';
 
 @Controller('iphones')
@@ -13,5 +14,15 @@ export class IphoneController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.iphoneService.findModelWithPrices(id);
+  }
+
+  @Post('models')
+  createModel(@Body() body: CreateIphoneModelDto) {
+    return this.iphoneService.createModel(body);
+  }
+
+  @Post('prices')
+  createPrice(@Body() body: CreateIphonePriceDto) {
+    return this.iphoneService.createPrice(body);
   }
 }

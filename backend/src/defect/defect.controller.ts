@@ -1,4 +1,5 @@
-﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+﻿import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { CreateDefectDto, EstimatePriceDto } from '../common/dto/igocheck.dto';
 import { DefectService } from './defect.service';
 
 @Controller('defects')
@@ -15,10 +16,18 @@ export class DefectController {
     return this.defectService.findOne(id);
   }
 
+  @Post()
+  create(@Body() body: CreateDefectDto) {
+    return this.defectService.create(body);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.defectService.remove(id);
+  }
+
   @Post('estimate')
-  calculateEstimate(
-    @Body() body: { priceId: number; defectIds?: number[] },
-  ) {
+  calculateEstimate(@Body() body: EstimatePriceDto) {
     return this.defectService.calculateEstimate(body.priceId, body.defectIds ?? []);
   }
 }

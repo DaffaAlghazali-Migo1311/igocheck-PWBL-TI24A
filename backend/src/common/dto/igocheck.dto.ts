@@ -1,0 +1,73 @@
+﻿import { Type } from 'class-transformer';
+import { ArrayUnique, IsArray, IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
+
+export class CreateAdminDto {
+  @IsString()
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  password!: string;
+
+  @IsString()
+  name!: string;
+}
+
+export class CreateIphoneModelDto {
+  @IsString()
+  name!: string;
+
+  @IsString()
+  series!: string;
+}
+
+export class CreateIphonePriceDto {
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  modelId!: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  storageGb!: number;
+
+  @IsString()
+  variant!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  price!: number;
+}
+
+export class CreateDefectDto {
+  @IsString()
+  code!: string;
+
+  @IsString()
+  label!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  deduction!: number;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+export class EstimatePriceDto {
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  priceId!: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @Type(() => Number)
+  @IsInt({ each: true })
+  defectIds?: number[];
+}

@@ -1,4 +1,5 @@
 ﻿import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { CreateAdminDto } from '../common/dto/igocheck.dto';
 import { AdminService } from './admin.service';
 
 @Controller('admins')
@@ -16,7 +17,7 @@ export class AdminController {
   }
 
   @Post()
-  create(@Body() body: { email: string; password: string; name: string }) {
+  create(@Body() body: CreateAdminDto) {
     return this.adminService.create(body);
   }
 }
