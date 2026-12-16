@@ -5,8 +5,8 @@ model Admin {
   email     String   @unique
   password  String
   name      String
-  createdAt DateTime @onCreate(now())
-  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 }
 
 model IphoneModel {
@@ -14,8 +14,8 @@ model IphoneModel {
   name      String        @unique
   series    String
   prices    IphonePrice[]
-  createdAt DateTime      @onCreate(now())
-  updatedAt DateTime      @onCreate(now()) @onUpdate(now())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @default(now())
 }
 
 model IphonePrice {
@@ -25,8 +25,8 @@ model IphonePrice {
   variant     String
   price       Int
   iphoneModel IphoneModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  createdAt   DateTime    @onCreate(now())
-  updatedAt   DateTime    @onCreate(now()) @onUpdate(now())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now())
 
   @@unique([modelId, storageGb, variant])
 }
@@ -37,6 +37,6 @@ model DefectItem {
   label       String
   deduction   Int
   description String?
-  createdAt   DateTime @onCreate(now())
-  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
 }
