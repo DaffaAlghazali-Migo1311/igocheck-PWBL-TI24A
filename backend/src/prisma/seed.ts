@@ -8,12 +8,25 @@ function hashPassword(plain: string): string {
 
 async function seed() {
   console.log('Starting iGoCheck seed...');
+  const now = new Date();
 
   const adminData = {
     email: 'admin@igocheck.local',
     password: hashPassword('Admin123!'),
     name: 'iGoCheck Admin',
+    createdAt: now,
+    updatedAt: now,
   };
+
+  await db.orm.public.Admin.upsert({
+    create: adminData,
+    update: {
+      name: adminData.name,
+      password: adminData.password,
+      updatedAt: now,
+    },
+    conflictOn: { email: adminData.email },
+  });
 
   const modelsData = [
     {
@@ -54,6 +67,42 @@ async function seed() {
     },
   ];
 
+  for (const m of modelsData) {
+    let modelRow = await db.orm.public.IphoneModel
+      .where({ name: m.name })
+      .first();
+
+    if (!modelRow) {
+      modelRow = await db.orm.public.IphoneModel.create({
+        name: m.name,
+        series: m.series,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    for (const p of m.prices) {
+      const existingPrice = await db.orm.public.IphonePrice
+        .where({
+          modelId: modelRow.id,
+          storageGb: p.storageGb,
+          variant: p.variant,
+        })
+        .first();
+
+      if (!existingPrice) {
+        await db.orm.public.IphonePrice.create({
+          modelId: modelRow.id,
+          storageGb: p.storageGb,
+          variant: p.variant,
+          price: p.price,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+  }
+
   const defectsData = [
     {
       code: 'LCD_SHADOW',
@@ -81,9 +130,27 @@ async function seed() {
     },
   ];
 
-  // Gunakan instance `db` untuk menyimpan data sesuai method di @prisma/orm-postgres/runtime
-  console.log('DB client ready:', typeof db);
-  console.log('Seed payload prepared:', {
+  for (const d of defectsData) {
+    await db.orm.public.DefectItem.upsert({
+      create: {
+        code: d.code,
+        label: d.label,
+        deduction: d.deduction,
+        description: d.description,
+        createdAt: now,
+        updatedAt: now,
+      },
+      update: {
+        label: d.label,
+        deduction: d.deduction,
+        description: d.description,
+        updatedAt: now,
+      },
+      conflictOn: { code: d.code },
+    });
+  }
+
+  console.log('Seed payload inserted:', {
     admin: adminData.email,
     modelsCount: modelsData.length,
     defectsCount: defectsData.length,
@@ -91,11 +158,13 @@ async function seed() {
 }
 
 seed()
-  .then(() => {
+  .then(async () => {
+    await db.close();
     console.log('Seed finished.');
     process.exit(0);
   })
-  .catch((error) => {
+  .catch(async (error) => {
     console.error('Seed error:', error);
+    await db.close();
     process.exit(1);
   });

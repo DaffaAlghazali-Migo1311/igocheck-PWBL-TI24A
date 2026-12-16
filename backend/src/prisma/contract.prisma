@@ -1,17 +1,12 @@
 // use prisma-8
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
 model Admin {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String
   name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime @onCreate(now())
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
 }
 
 model IphoneModel {
@@ -19,8 +14,8 @@ model IphoneModel {
   name      String        @unique
   series    String
   prices    IphonePrice[]
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  createdAt DateTime      @onCreate(now())
+  updatedAt DateTime      @onCreate(now()) @onUpdate(now())
 }
 
 model IphonePrice {
@@ -30,8 +25,8 @@ model IphonePrice {
   variant     String
   price       Int
   iphoneModel IphoneModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  createdAt   DateTime    @onCreate(now())
+  updatedAt   DateTime    @onCreate(now()) @onUpdate(now())
 
   @@unique([modelId, storageGb, variant])
 }
@@ -42,6 +37,6 @@ model DefectItem {
   label       String
   deduction   Int
   description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @onCreate(now())
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now())
 }
