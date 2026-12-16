@@ -1,20 +1,38 @@
 ﻿import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module';
 
+type DefectRecord = {
+  id: number;
+  code: string;
+  label: string;
+  deduction: number;
+  description: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type IphonePriceRecord = {
+  id: number;
+  modelId: number;
+  storageGb: number;
+  variant: string;
+  price: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 @Injectable()
 export class DefectService {
   constructor(@Inject(PRISMA_DB) private readonly database: PrismaDb) {}
 
   async findAll() {
-    return this.database.defectItem.findMany({
-      orderBy: { id: 'asc' },
-    });
+    return (await this.database.orm.public.DefectItem.all()) as DefectRecord[];
   }
 
   async findOne(id: number) {
-    const defect = await this.database.defectItem.findUnique({
-      where: { id },
-    });
+    const defect = (await this.database.orm.public.DefectItem.where({
+      id,
+    }).first()) as DefectRecord | null;
 
     if (!defect) {
       throw new NotFoundException(`Item defect dengan id ${id} tidak ditemukan.`);
@@ -23,25 +41,48 @@ export class DefectService {
     return defect;
   }
 
+  async create(input: {
+    code: string;
+    label: string;
+    deduction: number;
+    description?: string;
+  }) {
+    return (await this.database.orm.public.DefectItem.create({
+      code: input.code,
+      label: input.label,
+      deduction: input.deduction,
+      description: input.description ?? null,
+    })) as DefectRecord;
+  }
+
+  async remove(id: number) {
+    await this.findOne(id);
+    return await this.database.orm.public.DefectItem.where({ id }).delete();
+  }
+
   async calculateEstimate(priceId: number, defectIds: number[]) {
-    const priceRecord = await this.database.iphonePrice.findUnique({
-      where: { id: priceId },
-    });
+    const priceRecord = (await this.database.orm.public.IphonePrice.where({
+      id: priceId,
+    }).first()) as IphonePriceRecord | null;
 
     if (!priceRecord) {
       throw new NotFoundException(`Data harga iPhone dengan id ${priceId} tidak ditemukan.`);
     }
 
     const uniqueDefectIds = [...new Set(defectIds)];
-    const defects =
+    const allDefects =
       uniqueDefectIds.length > 0
-        ? await this.database.defectItem.findMany({
-            where: { id: { in: uniqueDefectIds } },
-            orderBy: { id: 'asc' },
-          })
+        ? ((await this.database.orm.public.DefectItem.all()) as DefectRecord[])
         : [];
 
-    const totalDeduction = defects.reduce((acc, item) => acc + item.deduction, 0);
+    const defects = allDefects.filter((item: DefectRecord) =>
+      uniqueDefectIds.includes(item.id),
+    );
+
+    const totalDeduction = defects.reduce(
+      (acc: number, item: DefectRecord) => acc + item.deduction,
+      0,
+    );
     const estimatedPrice = Math.max(0, priceRecord.price - totalDeduction);
 
     return {

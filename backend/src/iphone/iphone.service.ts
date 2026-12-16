@@ -1,33 +1,85 @@
-﻿import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+﻿import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module';
+
+type IphoneModelRecord = {
+  id: number;
+  name: string;
+  series: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type IphonePriceRecord = {
+  id: number;
+  modelId: number;
+  storageGb: number;
+  variant: string;
+  price: number;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 @Injectable()
 export class IphoneService {
   constructor(@Inject(PRISMA_DB) private readonly database: PrismaDb) {}
 
   async findAllModels() {
-    return this.database.iphoneModel.findMany({
-      orderBy: { id: 'asc' },
-    });
+    return (await this.database.orm.public.IphoneModel.all()) as IphoneModelRecord[];
   }
 
   async findModelWithPrices(modelId: number) {
-    const model = await this.database.iphoneModel.findUnique({
-      where: { id: modelId },
-    });
+    const model = (await this.database.orm.public.IphoneModel.where({
+      id: modelId,
+    }).first()) as IphoneModelRecord | null;
 
     if (!model) {
       throw new NotFoundException(`Model iPhone dengan id ${modelId} tidak ditemukan.`);
     }
 
-    const prices = await this.database.iphonePrice.findMany({
-      where: { modelId },
-      orderBy: [{ storageGb: 'asc' }, { id: 'asc' }],
-    });
+    const prices = (await this.database.orm.public.IphonePrice.where({
+      modelId,
+    }).all()) as IphonePriceRecord[];
 
     return {
       ...model,
       prices,
     };
+  }
+
+  async createModel(input: { name: string; series: string }) {
+    const existing = (await this.database.orm.public.IphoneModel.where({
+      name: input.name,
+    }).first()) as IphoneModelRecord | null;
+
+    if (existing) {
+      throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+    }
+
+    return (await this.database.orm.public.IphoneModel.create({
+      name: input.name,
+      series: input.series,
+    })) as IphoneModelRecord;
+  }
+
+  async createPrice(input: {
+    modelId: number;
+    storageGb: number;
+    variant: string;
+    price: number;
+  }) {
+    const model = (await this.database.orm.public.IphoneModel.where({
+      id: input.modelId,
+    }).first()) as IphoneModelRecord | null;
+
+    if (!model) {
+      throw new NotFoundException(`Model iPhone dengan id ${input.modelId} tidak ditemukan.`);
+    }
+
+    return (await this.database.orm.public.IphonePrice.create({
+      modelId: input.modelId,
+      storageGb: input.storageGb,
+      variant: input.variant,
+      price: input.price,
+    })) as IphonePriceRecord;
   }
 }

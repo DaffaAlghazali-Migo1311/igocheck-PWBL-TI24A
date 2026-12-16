@@ -1,22 +1,26 @@
 ﻿import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module';
 
+type AdminRecord = {
+  id: number;
+  email: string;
+  password: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 @Injectable()
 export class AdminService {
   constructor(@Inject(PRISMA_DB) private readonly database: PrismaDb) {}
 
   async findAll() {
-    const admins = await this.database.admin.findMany({
-      orderBy: { id: 'asc' },
-    });
-
+    const admins = (await this.database.orm.public.Admin.all()) as AdminRecord[];
     return admins.map(({ password: _password, ...safeAdmin }) => safeAdmin);
   }
 
   async findOne(id: number) {
-    const admin = await this.database.admin.findUnique({
-      where: { id },
-    });
+    const admin = (await this.database.orm.public.Admin.where({ id }).first()) as AdminRecord | null;
 
     if (!admin) {
       throw new NotFoundException(`Admin dengan id ${id} tidak ditemukan.`);
@@ -27,21 +31,19 @@ export class AdminService {
   }
 
   async create(input: { email: string; password: string; name: string }) {
-    const existing = await this.database.admin.findUnique({
-      where: { email: input.email },
-    });
+    const existing = (await this.database.orm.public.Admin.where({
+      email: input.email,
+    }).first()) as AdminRecord | null;
 
     if (existing) {
       throw new ConflictException(`Email ${input.email} sudah terdaftar.`);
     }
 
-    const created = await this.database.admin.create({
-      data: {
-        email: input.email,
-        password: input.password,
-        name: input.name,
-      },
-    });
+    const created = (await this.database.orm.public.Admin.create({
+      email: input.email,
+      password: input.password,
+      name: input.name,
+    })) as AdminRecord;
 
     const { password: _password, ...safeAdmin } = created;
     return safeAdmin;
