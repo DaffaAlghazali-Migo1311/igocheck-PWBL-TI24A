@@ -19,6 +19,11 @@ type IphonePriceRecord = {
   updatedAt: Date;
 };
 
+function isUniqueConstraintError(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } };
+  return e?.code === '23505' || e?.cause?.code === '23505';
+}
+
 @Injectable()
 export class IphoneService {
   constructor(@Inject(PRISMA_DB) private readonly database: PrismaDb) {}
@@ -55,10 +60,17 @@ export class IphoneService {
       throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
     }
 
-    return (await this.database.orm.public.IphoneModel.create({
-      name: input.name,
-      series: input.series,
-    })) as IphoneModelRecord;
+    try {
+      return (await this.database.orm.public.IphoneModel.create({
+        name: input.name,
+        series: input.series,
+      })) as IphoneModelRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+      }
+      throw err;
+    }
   }
 
   async updateModel(modelId: number, input: { name?: string; series?: string }) {
@@ -84,9 +96,16 @@ export class IphoneService {
     if (input.name !== undefined) patchData.name = input.name;
     if (input.series !== undefined) patchData.series = input.series;
 
-    return (await this.database.orm.public.IphoneModel.where({ id: modelId }).update(
-      patchData,
-    )) as IphoneModelRecord;
+    try {
+      return (await this.database.orm.public.IphoneModel.where({ id: modelId }).update(
+        patchData,
+      )) as IphoneModelRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err) && input.name !== undefined) {
+        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+      }
+      throw err;
+    }
   }
 
   async removeModel(modelId: number) {
@@ -118,12 +137,21 @@ export class IphoneService {
       throw new NotFoundException(`Model iPhone dengan id ${input.modelId} tidak ditemukan.`);
     }
 
-    return (await this.database.orm.public.IphonePrice.create({
-      modelId: input.modelId,
-      storageGb: input.storageGb,
-      variant: input.variant,
-      price: input.price,
-    })) as IphonePriceRecord;
+    try {
+      return (await this.database.orm.public.IphonePrice.create({
+        modelId: input.modelId,
+        storageGb: input.storageGb,
+        variant: input.variant,
+        price: input.price,
+      })) as IphonePriceRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new ConflictException(
+          `Harga untuk modelId ${input.modelId}, storage ${input.storageGb}GB, varian "${input.variant}" sudah ada.`,
+        );
+      }
+      throw err;
+    }
   }
 
   async updatePrice(
@@ -143,9 +171,21 @@ export class IphoneService {
     if (input.variant !== undefined) patchData.variant = input.variant;
     if (input.price !== undefined) patchData.price = input.price;
 
-    return (await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
-      patchData,
-    )) as IphonePriceRecord;
+    const targetStorage = input.storageGb ?? existing.storageGb;
+    const targetVariant = input.variant ?? existing.variant;
+
+    try {
+      return (await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
+        patchData,
+      )) as IphonePriceRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new ConflictException(
+          `Harga untuk modelId ${existing.modelId}, storage ${targetStorage}GB, varian "${targetVariant}" sudah ada.`,
+        );
+      }
+      throw err;
+    }
   }
 
   async removePrice(priceId: number) {
