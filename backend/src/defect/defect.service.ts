@@ -1,4 +1,9 @@
-﻿import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+﻿import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module.js';
 
 type DefectRecord = {
@@ -20,6 +25,11 @@ type IphonePriceRecord = {
   createdAt: Date;
   updatedAt: Date;
 };
+
+function isUniqueConstraintError(err: unknown): boolean {
+  const e = err as { code?: string; cause?: { code?: string } };
+  return e?.code === '23505' || e?.cause?.code === '23505';
+}
 
 @Injectable()
 export class DefectService {
@@ -47,12 +57,19 @@ export class DefectService {
     deduction: number;
     description?: string;
   }) {
-    return (await this.database.orm.public.DefectItem.create({
-      code: input.code,
-      label: input.label,
-      deduction: input.deduction,
-      description: input.description ?? null,
-    })) as DefectRecord;
+    try {
+      return (await this.database.orm.public.DefectItem.create({
+        code: input.code,
+        label: input.label,
+        deduction: input.deduction,
+        description: input.description ?? null,
+      })) as DefectRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new ConflictException(`Item defect dengan kode "${input.code}" sudah ada.`);
+      }
+      throw err;
+    }
   }
 
   async update(
@@ -69,9 +86,16 @@ export class DefectService {
     if (input.deduction !== undefined) patchData.deduction = input.deduction;
     if (input.description !== undefined) patchData.description = input.description;
 
-    return (await this.database.orm.public.DefectItem.where({ id }).update(
-      patchData,
-    )) as DefectRecord;
+    try {
+      return (await this.database.orm.public.DefectItem.where({ id }).update(
+        patchData,
+      )) as DefectRecord;
+    } catch (err) {
+      if (isUniqueConstraintError(err) && input.code !== undefined) {
+        throw new ConflictException(`Item defect dengan kode "${input.code}" sudah ada.`);
+      }
+      throw err;
+    }
   }
 
   async remove(id: number) {
@@ -97,6 +121,15 @@ export class DefectService {
     const defects = allDefects.filter((item: DefectRecord) =>
       uniqueDefectIds.includes(item.id),
     );
+
+    const foundIds = new Set(defects.map((item: DefectRecord) => item.id));
+    const missingDefectIds = uniqueDefectIds.filter((id: number) => !foundIds.has(id));
+
+    if (missingDefectIds.length > 0) {
+      throw new NotFoundException(
+        `Item defect dengan id ${missingDefectIds.join(', ')} tidak ditemukan.`,
+      );
+    }
 
     const totalDeduction = defects.reduce(
       (acc: number, item: DefectRecord) => acc + item.deduction,
