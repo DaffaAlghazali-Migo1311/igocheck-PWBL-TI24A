@@ -694,6 +694,69 @@
     },
     "storageHash": "1dcc8be4ec5e444a12d8aaeb91384f9a7b3aa3278c5279c5d9c72e6a5ba10eba"
   },
+  "execution": {
+    "executionHash": "9c1392d7d34e191a5abe6b5ba9554362bbc4fdf3c5bc0cd2edb5b674e0650962",
+    "mutations": {
+      "defaults": [
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Admin",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "DefectItem",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "IphoneModel",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "IphonePrice",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
     "db.checkConstraint",

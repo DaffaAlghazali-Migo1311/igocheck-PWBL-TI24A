@@ -1,12 +1,11 @@
 // use prisma-8
-
 model Admin {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String
   name      String
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @onUpdate(now())
 }
 
 model IphoneModel {
@@ -15,7 +14,7 @@ model IphoneModel {
   series    String
   prices    IphonePrice[]
   createdAt DateTime      @default(now())
-  updatedAt DateTime      @default(now())
+  updatedAt DateTime      @default(now()) @onUpdate(now())
 }
 
 model IphonePrice {
@@ -26,7 +25,7 @@ model IphonePrice {
   price       Int
   iphoneModel IphoneModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
   createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now()) @onUpdate(now())
 
   @@unique([modelId, storageGb, variant])
 }
@@ -38,5 +37,5 @@ model DefectItem {
   deduction   Int
   description String?
   createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @onUpdate(now())
 }
