@@ -1,21 +1,20 @@
 import 'dotenv/config';
-import { createHash } from 'node:crypto';
-import { db } from './db';
+import { randomBytes, scryptSync } from 'node:crypto';
+import { db } from './db.js';
 
 function hashPassword(plain: string): string {
-  return createHash('sha256').update(plain).digest('hex');
+  // Format sama dengan AdminService: salt:hash
+  const salt = randomBytes(16).toString('hex');
+  return `${salt}:${scryptSync(plain, salt, 64).toString('hex')}`;
 }
 
 async function seed() {
   console.log('Starting iGoCheck seed...');
-  const now = new Date();
 
   const adminData = {
     email: 'admin@igocheck.local',
     password: hashPassword('Admin123!'),
     name: 'iGoCheck Admin',
-    createdAt: now,
-    updatedAt: now,
   };
 
   await db.orm.public.Admin.upsert({
@@ -23,7 +22,6 @@ async function seed() {
     update: {
       name: adminData.name,
       password: adminData.password,
-      updatedAt: now,
     },
     conflictOn: { email: adminData.email },
   });
@@ -76,8 +74,6 @@ async function seed() {
       modelRow = await db.orm.public.IphoneModel.create({
         name: m.name,
         series: m.series,
-        createdAt: now,
-        updatedAt: now,
       });
     }
 
@@ -96,8 +92,6 @@ async function seed() {
           storageGb: p.storageGb,
           variant: p.variant,
           price: p.price,
-          createdAt: now,
-          updatedAt: now,
         });
       }
     }
@@ -137,14 +131,11 @@ async function seed() {
         label: d.label,
         deduction: d.deduction,
         description: d.description,
-        createdAt: now,
-        updatedAt: now,
       },
       update: {
         label: d.label,
         deduction: d.deduction,
         description: d.description,
-        updatedAt: now,
       },
       conflictOn: { code: d.code },
     });
