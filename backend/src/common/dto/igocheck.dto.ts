@@ -1,145 +1,186 @@
-﻿import { Type } from 'class-transformer';
+import { Transform, TransformFnParams } from 'class-transformer';
 import {
-  ArrayUnique,
-  IsArray,
   IsEmail,
   IsInt,
+  IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
+  MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
+
+const MAX_INT = 2147483647;
+
+const trim = ({ value }: TransformFnParams): unknown =>
+  typeof value === 'string' ? value.trim() : value;
+
+// Boleh tidak dikirim, tetapi null tetap ditolak.
+const Optional = () => ValidateIf((_, value) => value !== undefined);
 
 export class CreateAdminDto {
   @IsEmail()
-  email!: string;
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(254)
+  email: string;
 
   @IsString()
-  @MinLength(6)
-  password!: string;
+  @MinLength(8)
+  @MaxLength(128)
+  password: string;
 
+  @Transform(trim)
   @IsString()
-  name!: string;
+  @IsNotEmpty()
+  @MaxLength(100)
+  name: string;
 }
 
 export class UpdateAdminDto {
-  @IsOptional()
   @IsEmail()
+  @Optional()
+  @Transform(trim)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(254)
   email?: string;
 
-  @IsOptional()
+  @Optional()
   @IsString()
-  @MinLength(6)
+  @MinLength(8)
+  @MaxLength(128)
   password?: string;
 
-  @IsOptional()
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
   name?: string;
 }
 
 export class CreateIphoneModelDto {
+  @Transform(trim)
   @IsString()
-  name!: string;
+  @IsNotEmpty()
+  @MaxLength(100)
+  name: string;
 
+  @Transform(trim)
   @IsString()
-  series!: string;
+  @IsNotEmpty()
+  @MaxLength(50)
+  series: string;
 }
 
 export class UpdateIphoneModelDto {
-  @IsOptional()
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
   name?: string;
 
-  @IsOptional()
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
   series?: string;
 }
 
 export class CreateIphonePriceDto {
-  @Type(() => Number)
   @IsInt()
   @Min(1)
-  modelId!: number;
+  @Max(MAX_INT)
+  storageGb: number;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  storageGb!: number;
-
+  @Transform(trim)
   @IsString()
-  variant!: string;
+  @IsNotEmpty()
+  @MaxLength(50)
+  variant: string;
 
-  @Type(() => Number)
   @IsInt()
   @Min(0)
-  price!: number;
+  @Max(MAX_INT)
+  price: number;
 }
 
 export class UpdateIphonePriceDto {
-  @IsOptional()
-  @Type(() => Number)
+  @Optional()
   @IsInt()
   @Min(1)
+  @Max(MAX_INT)
   storageGb?: number;
 
-  @IsOptional()
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
   variant?: string;
 
-  @IsOptional()
-  @Type(() => Number)
+  @Optional()
   @IsInt()
   @Min(0)
+  @Max(MAX_INT)
   price?: number;
 }
 
-export class CreateDefectDto {
+export class CreateDefectItemDto {
+  @Transform(trim)
   @IsString()
-  code!: string;
+  @IsNotEmpty()
+  @MaxLength(50)
+  code: string;
 
+  @Transform(trim)
   @IsString()
-  label!: string;
+  @IsNotEmpty()
+  @MaxLength(150)
+  label: string;
 
-  @Type(() => Number)
   @IsInt()
   @Min(0)
-  deduction!: number;
+  @Max(MAX_INT)
+  deduction: number;
 
+  @Transform(trim)
   @IsOptional()
   @IsString()
-  description?: string;
+  @MaxLength(500)
+  description?: string | null;
 }
 
-export class UpdateDefectDto {
-  @IsOptional()
+export class UpdateDefectItemDto {
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
   code?: string;
 
-  @IsOptional()
+  @Optional()
+  @Transform(trim)
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
   label?: string;
 
-  @IsOptional()
-  @Type(() => Number)
+  @Optional()
   @IsInt()
   @Min(0)
+  @Max(MAX_INT)
   deduction?: number;
 
+  @Transform(trim)
   @IsOptional()
   @IsString()
-  description?: string;
-}
-
-export class EstimatePriceDto {
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  priceId!: number;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @Type(() => Number)
-  @IsInt({ each: true })
-  defectIds?: number[];
+  @MaxLength(500)
+  description?: string | null;
 }
