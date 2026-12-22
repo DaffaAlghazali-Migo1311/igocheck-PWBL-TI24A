@@ -1,12 +1,10 @@
-﻿import {
+import {
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
-  HttpStatus,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -16,56 +14,67 @@ import {
   UpdateIphoneModelDto,
   UpdateIphonePriceDto,
 } from '../common/dto/igocheck.dto.js';
+import { IdPipe } from '../common/id.pipe.js';
 import { IphoneService } from './iphone.service.js';
 
-@Controller('iphones')
+@Controller('iphone')
 export class IphoneController {
-  constructor(private readonly iphoneService: IphoneService) {}
+  constructor(private readonly service: IphoneService) {}
+
+  @Post()
+  create(@Body() dto: CreateIphoneModelDto) {
+    return this.service.create(dto);
+  }
 
   @Get()
   findAll() {
-    return this.iphoneService.findAllModels();
+    return this.service.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.iphoneService.findModelWithPrices(id);
+  findOne(@Param('id', IdPipe) id: number) {
+    return this.service.findOne(id);
   }
 
-  @Post('models')
-  @HttpCode(HttpStatus.OK)
-  createModel(@Body() body: CreateIphoneModelDto) {
-    return this.iphoneService.createModel(body);
+  @Patch(':id')
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateIphoneModelDto) {
+    return this.service.update(id, dto);
   }
 
-  @Patch('models/:id')
-  updateModel(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() body: UpdateIphoneModelDto,
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id', IdPipe) id: number) {
+    return this.service.remove(id);
+  }
+
+  @Post(':id/prices')
+  createPrice(
+    @Param('id', IdPipe) id: number,
+    @Body() dto: CreateIphonePriceDto,
   ) {
-    return this.iphoneService.updateModel(id, body);
+    return this.service.createPrice(id, dto);
   }
 
-  @Delete('models/:id')
-  removeModel(@Param('id', ParseIntPipe) id: number) {
-    return this.iphoneService.removeModel(id);
+  @Get(':id/prices')
+  findPrices(@Param('id', IdPipe) id: number) {
+    return this.service.findPrices(id);
   }
 
-  @Post('prices')
-  createPrice(@Body() body: CreateIphonePriceDto) {
-    return this.iphoneService.createPrice(body);
-  }
-
-  @Patch('prices/:priceId')
+  @Patch(':id/prices/:priceId')
   updatePrice(
-    @Param('priceId', ParseIntPipe) priceId: number,
-    @Body() body: UpdateIphonePriceDto,
+    @Param('id', IdPipe) id: number,
+    @Param('priceId', IdPipe) priceId: number,
+    @Body() dto: UpdateIphonePriceDto,
   ) {
-    return this.iphoneService.updatePrice(priceId, body);
+    return this.service.updatePrice(id, priceId, dto);
   }
 
-  @Delete('prices/:priceId')
-  removePrice(@Param('priceId', ParseIntPipe) priceId: number) {
-    return this.iphoneService.removePrice(priceId);
+  @Delete(':id/prices/:priceId')
+  @HttpCode(204)
+  removePrice(
+    @Param('id', IdPipe) id: number,
+    @Param('priceId', IdPipe) priceId: number,
+  ) {
+    return this.service.removePrice(id, priceId);
   }
 }
