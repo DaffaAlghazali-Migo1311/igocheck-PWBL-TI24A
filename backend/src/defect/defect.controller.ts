@@ -1,54 +1,47 @@
-﻿import {
+import {
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
-  HttpStatus,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
 import {
-  CreateDefectDto,
-  EstimatePriceDto,
-  UpdateDefectDto,
+  CreateDefectItemDto,
+  UpdateDefectItemDto,
 } from '../common/dto/igocheck.dto.js';
+import { IdPipe } from '../common/id.pipe.js';
 import { DefectService } from './defect.service.js';
 
-@Controller('defects')
+@Controller('defect')
 export class DefectController {
-  constructor(private readonly defectService: DefectService) {}
+  constructor(private readonly service: DefectService) {}
+
+  @Post()
+  create(@Body() dto: CreateDefectItemDto) {
+    return this.service.create(dto);
+  }
 
   @Get()
   findAll() {
-    return this.defectService.findAll();
+    return this.service.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.defectService.findOne(id);
-  }
-
-  @Post()
-  create(@Body() body: CreateDefectDto) {
-    return this.defectService.create(body);
+  findOne(@Param('id', IdPipe) id: number) {
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateDefectDto) {
-    return this.defectService.update(id, body);
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateDefectItemDto) {
+    return this.service.update(id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.defectService.remove(id);
-  }
-
-  @Post('estimate')
-  @HttpCode(HttpStatus.OK)
-  calculateEstimate(@Body() body: EstimatePriceDto) {
-    return this.defectService.calculateEstimate(body.priceId, body.defectIds ?? []);
+  @HttpCode(204)
+  remove(@Param('id', IdPipe) id: number) {
+    return this.service.remove(id);
   }
 }
