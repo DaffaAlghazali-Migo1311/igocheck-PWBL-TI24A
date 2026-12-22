@@ -3,6 +3,8 @@
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -31,6 +33,7 @@ export class IphoneController {
   }
 
   @Post('models')
+  @HttpCode(HttpStatus.OK)
   createModel(@Body() body: CreateIphoneModelDto) {
     return this.iphoneService.createModel(body);
   }
