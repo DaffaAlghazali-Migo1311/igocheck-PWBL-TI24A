@@ -1,4 +1,9 @@
-﻿import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+﻿import {
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module.js';
 
 type IphoneModelRecord = {
@@ -20,8 +25,10 @@ type IphonePriceRecord = {
 };
 
 function isUniqueConstraintError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
   const e = err as { code?: string; cause?: { code?: string } };
-  return e?.code === '23505' || e?.cause?.code === '23505';
+  const code = e.code ?? e.cause?.code;
+  return code === '23505' || code === 'P2002';
 }
 
 @Injectable()
@@ -52,22 +59,23 @@ export class IphoneService {
   }
 
   async createModel(input: { name: string; series: string }) {
+    const normalizedName = input.name.trim();
     const existing = (await this.database.orm.public.IphoneModel.where({
-      name: input.name,
+      name: normalizedName,
     }).first()) as IphoneModelRecord | null;
 
     if (existing) {
-      throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+      throw new ConflictException(`Model iPhone "${normalizedName}" sudah ada.`);
     }
 
     try {
       return (await this.database.orm.public.IphoneModel.create({
-        name: input.name,
-        series: input.series,
+        name: normalizedName,
+        series: input.series.trim(),
       })) as IphoneModelRecord;
     } catch (err) {
       if (isUniqueConstraintError(err)) {
-        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+        throw new ConflictException(`Model iPhone "${normalizedName}" sudah ada.`);
       }
       throw err;
     }
@@ -82,30 +90,41 @@ export class IphoneService {
       throw new NotFoundException(`Model iPhone dengan id ${modelId} tidak ditemukan.`);
     }
 
-    if (input.name && input.name !== existing.name) {
+    const nextName = input.name?.trim();
+    if (nextName && nextName !== existing.name) {
       const duplicate = (await this.database.orm.public.IphoneModel.where({
-        name: input.name,
+        name: nextName,
       }).first()) as IphoneModelRecord | null;
 
       if (duplicate) {
-        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+        throw new ConflictException(`Model iPhone "${nextName}" sudah ada.`);
       }
     }
 
     const patchData: Partial<Pick<IphoneModelRecord, 'name' | 'series'>> = {};
-    if (input.name !== undefined) patchData.name = input.name;
-    if (input.series !== undefined) patchData.series = input.series;
+    if (nextName !== undefined) patchData.name = nextName;
+    if (input.series !== undefined) patchData.series = input.series.trim();
 
     try {
-      return (await this.database.orm.public.IphoneModel.where({ id: modelId }).update(
+      await this.database.orm.public.IphoneModel.where({ id: modelId }).update(
         patchData,
-      )) as IphoneModelRecord;
+      );
     } catch (err) {
-      if (isUniqueConstraintError(err) && input.name !== undefined) {
-        throw new ConflictException(`Model iPhone "${input.name}" sudah ada.`);
+      if (isUniqueConstraintError(err) && nextName !== undefined) {
+        throw new ConflictException(`Model iPhone "${nextName}" sudah ada.`);
       }
       throw err;
     }
+
+    const updated = (await this.database.orm.public.IphoneModel.where({
+      id: modelId,
+    }).first()) as IphoneModelRecord | null;
+
+    if (!updated) {
+      throw new NotFoundException(`Model iPhone dengan id ${modelId} tidak ditemukan.`);
+    }
+
+    return updated;
   }
 
   async removeModel(modelId: number) {
@@ -137,17 +156,19 @@ export class IphoneService {
       throw new NotFoundException(`Model iPhone dengan id ${input.modelId} tidak ditemukan.`);
     }
 
+    const normalizedVariant = input.variant.trim();
+
     try {
       return (await this.database.orm.public.IphonePrice.create({
         modelId: input.modelId,
         storageGb: input.storageGb,
-        variant: input.variant,
+        variant: normalizedVariant,
         price: input.price,
       })) as IphonePriceRecord;
     } catch (err) {
       if (isUniqueConstraintError(err)) {
         throw new ConflictException(
-          `Harga untuk modelId ${input.modelId}, storage ${input.storageGb}GB, varian "${input.variant}" sudah ada.`,
+          `Harga untuk modelId ${input.modelId}, storage ${input.storageGb}GB, varian "${normalizedVariant}" sudah ada.`,
         );
       }
       throw err;
@@ -166,18 +187,19 @@ export class IphoneService {
       throw new NotFoundException(`Data harga iPhone dengan id ${priceId} tidak ditemukan.`);
     }
 
+    const nextVariant = input.variant?.trim();
     const patchData: Partial<Pick<IphonePriceRecord, 'storageGb' | 'variant' | 'price'>> = {};
     if (input.storageGb !== undefined) patchData.storageGb = input.storageGb;
-    if (input.variant !== undefined) patchData.variant = input.variant;
+    if (nextVariant !== undefined) patchData.variant = nextVariant;
     if (input.price !== undefined) patchData.price = input.price;
 
     const targetStorage = input.storageGb ?? existing.storageGb;
-    const targetVariant = input.variant ?? existing.variant;
+    const targetVariant = nextVariant ?? existing.variant;
 
     try {
-      return (await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
+      await this.database.orm.public.IphonePrice.where({ id: priceId }).update(
         patchData,
-      )) as IphonePriceRecord;
+      );
     } catch (err) {
       if (isUniqueConstraintError(err)) {
         throw new ConflictException(
@@ -186,6 +208,16 @@ export class IphoneService {
       }
       throw err;
     }
+
+    const updated = (await this.database.orm.public.IphonePrice.where({
+      id: priceId,
+    }).first()) as IphonePriceRecord | null;
+
+    if (!updated) {
+      throw new NotFoundException(`Data harga iPhone dengan id ${priceId} tidak ditemukan.`);
+    }
+
+    return updated;
   }
 
   async removePrice(priceId: number) {
