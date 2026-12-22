@@ -1,46 +1,44 @@
-﻿import {
+import {
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
-  HttpStatus,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
 import { CreateAdminDto, UpdateAdminDto } from '../common/dto/igocheck.dto.js';
+import { IdPipe } from '../common/id.pipe.js';
 import { AdminService } from './admin.service.js';
 
-@Controller('admins')
+@Controller('admin')
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(private readonly service: AdminService) {}
+
+  @Post()
+  create(@Body() dto: CreateAdminDto) {
+    return this.service.create(dto);
+  }
 
   @Get()
   findAll() {
-    return this.adminService.findAll();
+    return this.service.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.adminService.findOne(id);
-  }
-
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  create(@Body() body: CreateAdminDto) {
-    return this.adminService.create(body);
+  findOne(@Param('id', IdPipe) id: number) {
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() body: UpdateAdminDto) {
-    return this.adminService.update(id, body);
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateAdminDto) {
+    return this.service.update(id, dto);
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.adminService.remove(id);
+  @HttpCode(204)
+  remove(@Param('id', IdPipe) id: number) {
+    return this.service.remove(id);
   }
 }

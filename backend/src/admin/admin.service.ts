@@ -1,155 +1,66 @@
-﻿import {
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { randomBytes, scryptSync } from 'node:crypto';
-import { PRISMA_DB, type PrismaDb } from '../prisma/prisma.module.js';
+import { Injectable } from '@nestjs/common';
+import { randomBytes, scrypt } from 'node:crypto';
+import { promisify } from 'node:util';
+import { found, guardDb } from '../common/db-error.js';
+import { CreateAdminDto, UpdateAdminDto } from '../common/dto/igocheck.dto.js';
+import { db } from '../prisma/db.js';
 
-type AdminRecord = {
-  id: number;
-  email: string;
-  password: string;
-  name: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
+const scryptAsync = promisify(scrypt);
+const DUPLICATE = 'Email sudah terdaftar';
+const MISSING = 'Admin tidak ditemukan';
 
-type SafeAdmin = Omit<AdminRecord, 'password'>;
-
-function hashPassword(plain: string): string {
+async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');
-  const derived = scryptSync(plain, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
+  const hash = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${salt}:${hash.toString('hex')}`;
 }
 
-function toSafeAdmin(admin: AdminRecord): SafeAdmin {
-  const { password: _password, ...safeAdmin } = admin;
-  return safeAdmin;
-}
-
-function isUniqueConflict(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const err = error as { code?: string; cause?: { code?: string } };
-  const code = err.code ?? err.cause?.code;
-  return code === 'P2002' || code === '23505';
+function toSafe<T extends { password: string }>(row: T): Omit<T, 'password'> {
+  const { password: _password, ...safe } = row;
+  return safe;
 }
 
 @Injectable()
 export class AdminService {
-  constructor(@Inject(PRISMA_DB) private readonly database: PrismaDb) {}
-
-  async findAll(): Promise<SafeAdmin[]> {
-    const admins = (await this.database.orm.public.Admin.all()) as AdminRecord[];
-    return admins.map(toSafeAdmin);
+  async create(dto: CreateAdminDto) {
+    const row = await guardDb(
+      db.orm.public.Admin.create({
+        email: dto.email.trim().toLowerCase(),
+        name: dto.name.trim(),
+        password: await hashPassword(dto.password),
+      }),
+      DUPLICATE,
+    );
+    return toSafe(row);
   }
 
-  async findOne(id: number): Promise<SafeAdmin> {
-    const admin = (await this.database.orm.public.Admin.where({ id }).first()) as
-      | AdminRecord
-      | null;
-
-    if (!admin) {
-      throw new NotFoundException(`Admin dengan id ${id} tidak ditemukan.`);
-    }
-
-    return toSafeAdmin(admin);
+  async findAll() {
+    const rows = await db.orm.public.Admin.orderBy((a) => a.id.asc()).all();
+    return rows.map((row) => toSafe(row));
   }
 
-  async create(input: {
-    email: string;
-    password: string;
-    name: string;
-  }): Promise<SafeAdmin> {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const existing = (await this.database.orm.public.Admin.where({
-      email: normalizedEmail,
-    }).first()) as AdminRecord | null;
-
-    if (existing) {
-      throw new ConflictException(`Email ${normalizedEmail} sudah terdaftar.`);
-    }
-
-    try {
-      const created = (await this.database.orm.public.Admin.create({
-        email: normalizedEmail,
-        password: hashPassword(input.password),
-        name: input.name.trim(),
-      })) as AdminRecord;
-
-      return toSafeAdmin(created);
-    } catch (error) {
-      if (isUniqueConflict(error)) {
-        throw new ConflictException(`Email ${normalizedEmail} sudah terdaftar.`);
-      }
-      throw error;
-    }
+  async findOne(id: number) {
+    const row = await db.orm.public.Admin.where({ id }).first();
+    return toSafe(found(row, MISSING));
   }
 
-  async update(
-    id: number,
-    input: { email?: string; password?: string; name?: string },
-  ): Promise<SafeAdmin> {
-    const existing = (await this.database.orm.public.Admin.where({ id }).first()) as
-      | AdminRecord
-      | null;
-
-    if (!existing) {
-      throw new NotFoundException(`Admin dengan id ${id} tidak ditemukan.`);
-    }
-
-    const nextEmail = input.email?.trim().toLowerCase();
-    if (nextEmail && nextEmail !== existing.email.toLowerCase()) {
-      const duplicate = (await this.database.orm.public.Admin.where({
-        email: nextEmail,
-      }).first()) as AdminRecord | null;
-
-      if (duplicate) {
-        throw new ConflictException(`Email ${nextEmail} sudah digunakan.`);
-      }
-    }
-
-    const patchData: Partial<Pick<AdminRecord, 'email' | 'password' | 'name'>> =
-      {};
-    if (nextEmail !== undefined) patchData.email = nextEmail;
-    if (input.password !== undefined) {
-      patchData.password = hashPassword(input.password);
-    }
-    if (input.name !== undefined) patchData.name = input.name.trim();
-
-    try {
-      await this.database.orm.public.Admin.where({ id }).update(patchData);
-    } catch (error) {
-      if (isUniqueConflict(error)) {
-        throw new ConflictException(
-          `Email ${nextEmail ?? input.email} sudah digunakan.`,
-        );
-      }
-      throw error;
-    }
-
-    const updated = (await this.database.orm.public.Admin.where({ id }).first()) as
-      | AdminRecord
-      | null;
-
-    if (!updated) {
-      throw new NotFoundException(`Admin dengan id ${id} tidak ditemukan.`);
-    }
-
-    return toSafeAdmin(updated);
+  async update(id: number, dto: UpdateAdminDto) {
+    const data = {
+      ...(dto.email !== undefined && { email: dto.email.trim().toLowerCase() }),
+      ...(dto.name !== undefined && { name: dto.name.trim() }),
+      ...(dto.password !== undefined && {
+        password: await hashPassword(dto.password),
+      }),
+    };
+    if (Object.keys(data).length === 0) return this.findOne(id);
+    const row = await guardDb(
+      db.orm.public.Admin.where({ id }).updateFirst(data),
+      DUPLICATE,
+    );
+    return toSafe(found(row, MISSING));
   }
 
-  async remove(id: number) {
-    const existing = (await this.database.orm.public.Admin.where({ id }).first()) as
-      | AdminRecord
-      | null;
-
-    if (!existing) {
-      throw new NotFoundException(`Admin dengan id ${id} tidak ditemukan.`);
-    }
-
-    await this.database.orm.public.Admin.where({ id }).delete();
-    return { deleted: true, admin: toSafeAdmin(existing) };
+  async remove(id: number): Promise<void> {
+    found(await db.orm.public.Admin.where({ id }).deleteFirst(), MISSING);
   }
 }
