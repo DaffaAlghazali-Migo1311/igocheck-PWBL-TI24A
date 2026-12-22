@@ -18,3 +18,4 @@ dist/
 tsconfig.build.tsbuildinfo
 tsconfig.build.tsbuildinfo
 tsconfig.build.tsbuildinfo
+*.tsbuildinfo
