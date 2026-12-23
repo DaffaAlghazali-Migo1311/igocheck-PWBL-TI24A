@@ -9,18 +9,19 @@ import {
   Post,
 } from '@nestjs/common';
 import {
-  CreateDefectItemDto,
-  UpdateDefectItemDto,
+  CreateDefectDto,
+  EstimatePriceDto,
+  UpdateDefectDto,
 } from '../common/dto/igocheck.dto.js';
 import { IdPipe } from '../common/id.pipe.js';
 import { DefectService } from './defect.service.js';
 
-@Controller('defect')
+@Controller('defects')
 export class DefectController {
   constructor(private readonly service: DefectService) {}
 
   @Post()
-  create(@Body() dto: CreateDefectItemDto) {
+  create(@Body() dto: CreateDefectDto) {
     return this.service.create(dto);
   }
 
@@ -35,13 +36,18 @@ export class DefectController {
   }
 
   @Patch(':id')
-  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateDefectItemDto) {
+  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateDefectDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(':id')
-  @HttpCode(204)
   remove(@Param('id', IdPipe) id: number) {
     return this.service.remove(id);
+  }
+
+  @Post('estimate')
+  @HttpCode(200)
+  estimate(@Body() dto: EstimatePriceDto) {
+    return this.service.estimate(dto.priceId, dto.defectIds ?? []);
   }
 }
