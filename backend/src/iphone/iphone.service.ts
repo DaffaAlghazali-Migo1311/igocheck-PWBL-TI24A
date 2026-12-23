@@ -70,7 +70,7 @@ export class IphoneService {
       db.orm.public.IphonePrice.create({
         modelId,
         storageGb: dto.storageGb,
-        variant: dto.variant.trim(),
+        variant: dto.variant.trim().toUpperCase(),
         price: dto.price,
       }),
       duplicatePrice,
@@ -81,7 +81,7 @@ export class IphoneService {
   async updatePrice(id: number, dto: UpdateIphonePriceDto) {
     const data = {
       ...(dto.storageGb !== undefined && { storageGb: dto.storageGb }),
-      ...(dto.variant !== undefined && { variant: dto.variant.trim() }),
+      ...(dto.variant !== undefined && { variant: dto.variant.trim().toUpperCase() }),
       ...(dto.price !== undefined && { price: dto.price }),
     };
     const row =

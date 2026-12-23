@@ -31,8 +31,8 @@ async function seed() {
       name: 'iPhone 13',
       series: 'iPhone 13 Series',
       prices: [
-        { storageGb: 128, variant: 'iBOX', price: 6800000 },
-        { storageGb: 256, variant: 'iBOX', price: 7600000 },
+        { storageGb: 128, variant: 'IBOX', price: 6800000 },
+        { storageGb: 256, variant: 'IBOX', price: 7600000 },
         { storageGb: 128, variant: 'INTER', price: 6200000 },
       ],
     },
@@ -40,8 +40,8 @@ async function seed() {
       name: 'iPhone 14',
       series: 'iPhone 14 Series',
       prices: [
-        { storageGb: 128, variant: 'iBOX', price: 8200000 },
-        { storageGb: 256, variant: 'iBOX', price: 9100000 },
+        { storageGb: 128, variant: 'IBOX', price: 8200000 },
+        { storageGb: 256, variant: 'IBOX', price: 9100000 },
         { storageGb: 128, variant: 'INTER', price: 7500000 },
       ],
     },
@@ -49,8 +49,8 @@ async function seed() {
       name: 'iPhone 15',
       series: 'iPhone 15 Series',
       prices: [
-        { storageGb: 128, variant: 'iBOX', price: 10500000 },
-        { storageGb: 256, variant: 'iBOX', price: 11800000 },
+        { storageGb: 128, variant: 'IBOX', price: 10500000 },
+        { storageGb: 256, variant: 'IBOX', price: 11800000 },
         { storageGb: 128, variant: 'INTER', price: 9600000 },
       ],
     },
@@ -58,8 +58,8 @@ async function seed() {
       name: 'iPhone 15 Pro',
       series: 'iPhone 15 Series',
       prices: [
-        { storageGb: 128, variant: 'iBOX', price: 14200000 },
-        { storageGb: 256, variant: 'iBOX', price: 15800000 },
+        { storageGb: 128, variant: 'IBOX', price: 14200000 },
+        { storageGb: 256, variant: 'IBOX', price: 15800000 },
         { storageGb: 256, variant: 'INTER', price: 14500000 },
       ],
     },
