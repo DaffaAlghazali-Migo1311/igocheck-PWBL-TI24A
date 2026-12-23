@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
   Param,
   Patch,
   Post,
@@ -17,14 +16,9 @@ import {
 import { IdPipe } from '../common/id.pipe.js';
 import { IphoneService } from './iphone.service.js';
 
-@Controller('iphone')
+@Controller('iphones')
 export class IphoneController {
   constructor(private readonly service: IphoneService) {}
-
-  @Post()
-  create(@Body() dto: CreateIphoneModelDto) {
-    return this.service.create(dto);
-  }
 
   @Get()
   findAll() {
@@ -36,45 +30,39 @@ export class IphoneController {
     return this.service.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id', IdPipe) id: number, @Body() dto: UpdateIphoneModelDto) {
-    return this.service.update(id, dto);
+  @Post('models')
+  createModel(@Body() dto: CreateIphoneModelDto) {
+    return this.service.createModel(dto);
   }
 
-  @Delete(':id')
-  @HttpCode(204)
-  remove(@Param('id', IdPipe) id: number) {
-    return this.service.remove(id);
-  }
-
-  @Post(':id/prices')
-  createPrice(
+  @Patch('models/:id')
+  updateModel(
     @Param('id', IdPipe) id: number,
-    @Body() dto: CreateIphonePriceDto,
+    @Body() dto: UpdateIphoneModelDto,
   ) {
-    return this.service.createPrice(id, dto);
+    return this.service.updateModel(id, dto);
   }
 
-  @Get(':id/prices')
-  findPrices(@Param('id', IdPipe) id: number) {
-    return this.service.findPrices(id);
+  @Delete('models/:id')
+  removeModel(@Param('id', IdPipe) id: number) {
+    return this.service.removeModel(id);
   }
 
-  @Patch(':id/prices/:priceId')
+  @Post('prices')
+  createPrice(@Body() dto: CreateIphonePriceDto) {
+    return this.service.createPrice(dto);
+  }
+
+  @Patch('prices/:priceId')
   updatePrice(
-    @Param('id', IdPipe) id: number,
     @Param('priceId', IdPipe) priceId: number,
     @Body() dto: UpdateIphonePriceDto,
   ) {
-    return this.service.updatePrice(id, priceId, dto);
+    return this.service.updatePrice(priceId, dto);
   }
 
-  @Delete(':id/prices/:priceId')
-  @HttpCode(204)
-  removePrice(
-    @Param('id', IdPipe) id: number,
-    @Param('priceId', IdPipe) priceId: number,
-  ) {
-    return this.service.removePrice(id, priceId);
+  @Delete('prices/:priceId')
+  removePrice(@Param('priceId', IdPipe) priceId: number) {
+    return this.service.removePrice(priceId);
   }
 }
