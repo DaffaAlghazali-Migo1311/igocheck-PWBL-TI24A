@@ -1,5 +1,7 @@
-import { Transform, TransformFnParams } from 'class-transformer';
+import { Transform, TransformFnParams, Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsEmail,
   IsInt,
   IsNotEmpty,
@@ -29,7 +31,7 @@ export class CreateAdminDto {
   email: string;
 
   @IsString()
-  @MinLength(8)
+  @MinLength(6)
   @MaxLength(128)
   password: string;
 
@@ -51,7 +53,7 @@ export class UpdateAdminDto {
 
   @Optional()
   @IsString()
-  @MinLength(8)
+  @MinLength(6)
   @MaxLength(128)
   password?: string;
 
@@ -97,6 +99,11 @@ export class CreateIphonePriceDto {
   @IsInt()
   @Min(1)
   @Max(MAX_INT)
+  modelId: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(MAX_INT)
   storageGb: number;
 
   @Transform(trim)
@@ -132,7 +139,7 @@ export class UpdateIphonePriceDto {
   price?: number;
 }
 
-export class CreateDefectItemDto {
+export class CreateDefectDto {
   @Transform(trim)
   @IsString()
   @IsNotEmpty()
@@ -157,7 +164,7 @@ export class CreateDefectItemDto {
   description?: string | null;
 }
 
-export class UpdateDefectItemDto {
+export class UpdateDefectDto {
   @Optional()
   @Transform(trim)
   @IsString()
@@ -183,4 +190,20 @@ export class UpdateDefectItemDto {
   @IsString()
   @MaxLength(500)
   description?: string | null;
+}
+
+export class EstimatePriceDto {
+  @IsInt()
+  @Min(1)
+  @Max(MAX_INT)
+  priceId: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @Type(() => Number)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  @Max(MAX_INT, { each: true })
+  defectIds?: number[];
 }

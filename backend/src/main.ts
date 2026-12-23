@@ -6,14 +6,13 @@ import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.enableCors({
-    origin: process.env['CORS_ORIGIN'] ?? 'http://localhost:3000',
-  });
+  // Tanpa CORS_ORIGIN, semua origin diizinkan (perilaku lama)
+  app.enableCors({ origin: process.env['CORS_ORIGIN'] || true });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: { enableImplicitConversion: true },
     }),
   );
   await app.listen(process.env['PORT'] ?? 3001);

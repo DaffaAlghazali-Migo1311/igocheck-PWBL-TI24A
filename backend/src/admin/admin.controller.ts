@@ -12,7 +12,7 @@ import { CreateAdminDto, UpdateAdminDto } from '../common/dto/igocheck.dto.js';
 import { IdPipe } from '../common/id.pipe.js';
 import { AdminService } from './admin.service.js';
 
-@Controller('admin')
+@Controller('admins')
 export class AdminController {
   constructor(private readonly service: AdminService) {}
 
