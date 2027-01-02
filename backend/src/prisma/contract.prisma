@@ -18,6 +18,7 @@ model IphoneModel {
   id        Int                @id @default(autoincrement())
   name      String             @unique
   series    String
+  image     String?
   prices    IphonePrice[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
