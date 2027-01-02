@@ -127,6 +127,9 @@ export default function Check({ user }: { user: User | null }) {
             ))}
           </select>
         </label>
+        {model?.image && (
+          <img className="photo" src={model.image} alt={model.name} />
+        )}
         <label>
           Storage dan varian
           <select
