@@ -14,6 +14,26 @@ export const slug = (name: string) =>
     .replace(/[^A-Z0-9]+/g, '_')
     .replace(/_$/, '');
 
+// Perkecil foto di browser supaya ringan disimpan di database
+export async function shrink(file: File) {
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error(`${file.name} bukan gambar yang bisa dibaca`);
+  });
+  for (let side = 480; side >= 120; side -= 60) {
+    const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL('image/jpeg', 0.85);
+    if (url.length <= 90000) return url;
+  }
+  throw new Error(`${file.name} terlalu besar`);
+}
+
 // Urutan rilis: XR/XS, 11, SE 2020, 12, SE 2022, 13, ...
 export const order = (name: string) => {
   if (name.includes('SE (2020)')) return 11.5;
