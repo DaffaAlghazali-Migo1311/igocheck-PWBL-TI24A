@@ -1,4 +1,9 @@
-export type Model = { id: number; name: string; series: string };
+export type Model = {
+  id: number;
+  name: string;
+  series: string;
+  image: string | null;
+};
 export type Price = {
   id: number;
   storageGb: number;
@@ -76,6 +81,8 @@ export const getEstimate = (priceId: number, defectIds: number[]) =>
   request<Estimate>('/defects/estimate', 'POST', { priceId, defectIds });
 export const addModel = (name: string, series: string) =>
   request('/iphones/models', 'POST', { name, series });
+export const setModelImage = (id: number, image: string | null) =>
+  request(`/iphones/models/${id}`, 'PATCH', { image });
 export const addPrice = (
   modelId: number,
   storageGb: number,
@@ -86,3 +93,24 @@ export const editPrice = (id: number, price: number) =>
   request(`/iphones/prices/${id}`, 'PATCH', { price });
 export const removePrice = (id: number) =>
   request(`/iphones/prices/${id}`, 'DELETE');
+
+export type Account = {
+  id: number;
+  name: string;
+  email: string;
+  role: 'admin' | 'user';
+  createdAt: string;
+};
+export const getAccounts = () => request<Account[]>('/users');
+export const addAccount = (data: {
+  name: string;
+  email: string;
+  password: string;
+  role: 'admin' | 'user';
+}) => request('/users', 'POST', data);
+export const editAccount = (
+  account: Account,
+  data: { name: string; email: string; password?: string },
+) => request(`/users/${account.role}/${account.id}`, 'PATCH', data);
+export const removeAccount = (account: Account) =>
+  request(`/users/${account.role}/${account.id}`, 'DELETE');
