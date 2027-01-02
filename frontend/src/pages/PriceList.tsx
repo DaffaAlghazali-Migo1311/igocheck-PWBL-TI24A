@@ -39,7 +39,14 @@ export default function PriceList({ models }: { models: Model[] }) {
             className="row"
             onClick={() => setOpen(open === m.id ? 0 : m.id)}
           >
-            <b>{m.name}</b>
+            <span className="name">
+              {m.image ? (
+                <img className="thumb" src={m.image} alt="" />
+              ) : (
+                <span className="thumb" />
+              )}
+              <b>{m.name}</b>
+            </span>
             <span>{open === m.id ? 'Tutup' : 'Lihat harga'}</span>
           </button>
           {open === m.id &&
