@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -93,6 +94,13 @@ export class UpdateIphoneModelDto {
   @IsNotEmpty()
   @MaxLength(50)
   series?: string;
+
+  // Gambar kecil dalam bentuk data URL. Kirim null untuk menghapus.
+  @IsOptional()
+  @IsString()
+  @MaxLength(90000)
+  @Matches(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/)
+  image?: string | null;
 }
 
 export class CreateIphonePriceDto {
