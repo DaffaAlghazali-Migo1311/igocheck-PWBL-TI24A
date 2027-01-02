@@ -43,6 +43,7 @@ export class IphoneService {
     const data = {
       ...(dto.name !== undefined && { name: dto.name.trim() }),
       ...(dto.series !== undefined && { series: dto.series.trim() }),
+      ...(dto.image !== undefined && { image: dto.image }),
     };
     const row =
       Object.keys(data).length === 0
