@@ -13,6 +13,7 @@ import Check from './pages/Check';
 import HistoryPage from './pages/HistoryPage';
 import Home from './pages/Home';
 import PriceList from './pages/PriceList';
+import Users from './pages/Users';
 
 const links = [
   ['', 'Beranda'],
@@ -52,7 +53,7 @@ export default function App() {
     window.location.hash = '#/';
   };
 
-  const nav = user?.role === 'admin' ? [...links, ['admin', 'Admin']] : links;
+  const nav = user?.role === 'admin' ? [...links, ['admin', 'Admin'], ['pengguna', 'Pengguna']] : links;
 
   return (
     <>
@@ -96,6 +97,8 @@ export default function App() {
           <Auth key={page} mode={page} onDone={signIn} />
         ) : page === 'admin' && user?.role === 'admin' ? (
           <Admin models={models} reload={reload} />
+        ) : page === 'pengguna' && user?.role === 'admin' ? (
+          <Users />
         ) : (
           <Home models={models} />
         )}
