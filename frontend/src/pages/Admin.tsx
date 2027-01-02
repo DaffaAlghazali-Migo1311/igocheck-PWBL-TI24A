@@ -5,10 +5,11 @@ import {
   editPrice,
   getPrices,
   removePrice,
+  setModelImage,
   type Model,
   type Price,
 } from '../api';
-import { rupiah, storage } from '../lib';
+import { rupiah, shrink, slug, storage } from '../lib';
 
 export default function Admin({
   models,
@@ -27,6 +28,8 @@ export default function Admin({
   useEffect(() => {
     refresh(modelId).catch((e: Error) => setMessage(e.message));
   }, [modelId]);
+
+  const model = models.find((m) => m.id === modelId);
 
   const run = async (action: () => Promise<unknown>) => {
     try {
@@ -49,6 +52,33 @@ export default function Admin({
     };
   };
 
+  const upload = async (id: number, file: File) => {
+    await setModelImage(id, await shrink(file));
+    reload();
+  };
+
+  // Nama file harus sama dengan nama model, misalnya "iPhone XR.jpg"
+  const uploadMany = async (files: File[]) => {
+    const skipped: string[] = [];
+    let done = 0;
+    for (const file of files) {
+      const name = slug(file.name.replace(/\.[^.]+$/, ''));
+      const match = models.find((m) => slug(m.name) === name);
+      try {
+        if (!match) throw new Error('nama tidak cocok');
+        await setModelImage(match.id, await shrink(file));
+        done++;
+      } catch (e) {
+        skipped.push(`${file.name} (${(e as Error).message})`);
+      }
+    }
+    reload();
+    setMessage(
+      `${done} gambar tersimpan` +
+        (skipped.length ? `. Dilewati: ${skipped.join(', ')}` : ''),
+    );
+  };
+
   return (
     <div className="narrow">
       <h1>Kelola data</h1>
@@ -68,7 +98,26 @@ export default function Admin({
       </form>
 
       <section>
-        <h2>Harga</h2>
+        <h2>Unggah banyak gambar sekaligus</h2>
+        <p>
+          Beri nama file sama dengan nama model, misalnya "iPhone XR.jpg".
+        </p>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={(e) => {
+            const input = e.currentTarget;
+            const files = Array.from(input.files ?? []);
+            input.value = '';
+            setMessage('Mengunggah...');
+            uploadMany(files);
+          }}
+        />
+      </section>
+
+      <section>
+        <h2>Harga dan gambar</h2>
         <select
           value={modelId}
           onChange={(e) => setModelId(Number(e.target.value))}
@@ -80,6 +129,44 @@ export default function Admin({
             </option>
           ))}
         </select>
+        {model && (
+          <>
+            {model.image ? (
+              <img className="photo" src={model.image} alt={model.name} />
+            ) : (
+              <p>Belum ada gambar.</p>
+            )}
+            <label>
+              Pilih gambar
+              <input
+                key={model.id}
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const input = e.currentTarget;
+                  const file = input.files?.[0];
+                  input.value = '';
+                  if (file) run(() => upload(model.id, file));
+                }}
+              />
+            </label>
+            {model.image && (
+              <button
+                className="danger"
+                onClick={() => {
+                  if (window.confirm('Hapus gambar ini?')) {
+                    run(async () => {
+                      await setModelImage(model.id, null);
+                      reload();
+                    });
+                  }
+                }}
+              >
+                Hapus gambar
+              </button>
+            )}
+          </>
+        )}
         <table>
           <tbody>
             {prices.map((p) => (
